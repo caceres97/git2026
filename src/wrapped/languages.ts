@@ -40,14 +40,16 @@ export const languageOfFile = (path: string, known: ReadonlySet<string>): string
 }
 
 /**
- * Markup, styling and templating that GitHub's linguist does not class as programming languages. They are left out of
- * the language ranking, so a repository's commits split only across the programming languages in it.
+ * Left out of the language ranking, so a repository's commits split only across the programming languages in it:
+ * markup, styling and templating (not programming languages in GitHub's linguist), and build or infrastructure
+ * configuration that linguist does class as programming (Dockerfile, Terraform's HCL, Makefile, CMake).
  * Vue, Svelte and Astro stay: their components carry the script code.
  */
 const NOT_PROGRAMMING = new Set([
   'HTML', 'CSS', 'SCSS', 'Sass', 'Less', 'Stylus', 'PostCSS',
   'MDX', 'Markdown', 'TeX',
   'Twig', 'EJS', 'Handlebars', 'Pug', 'Liquid', 'Blade', 'HTML+ERB', 'HTML+Razor', 'Jinja', 'Nunjucks', 'Mustache',
+  'Dockerfile', 'HCL', 'Makefile', 'CMake',
 ])
 
 export const isProgramming = (language: string): boolean => !NOT_PROGRAMMING.has(language)

@@ -38,15 +38,24 @@ test('only written code counts toward lines', () => {
   assert.equal(isWrittenCode('main.go', ts), false)
 })
 
-test('HTML, CSS and templates are not ranked as languages', () => {
+test('HTML, CSS, templates and build config are not ranked as languages', () => {
   assert.equal(isProgramming('HTML'), false)
   assert.equal(isProgramming('CSS'), false)
   assert.equal(isProgramming('SCSS'), false)
   assert.equal(isProgramming('Blade'), false)
+  assert.equal(isProgramming('Dockerfile'), false)
+  assert.equal(isProgramming('HCL'), false)
+  assert.equal(isProgramming('Makefile'), false)
   assert.equal(isProgramming('TypeScript'), true)
   assert.equal(isProgramming('Vue'), true)
   const site = repo('me/site', false, [['HTML', 800], ['CSS', 150], ['JavaScript', 50]])
   assert.deepEqual([...repoMix(site, ['index.html', 'styles.css', 'app.js'])], [['JavaScript', 1]])
   assert.deepEqual([...repoMix(site, ['README.md'])], [['JavaScript', 1]])
   assert.deepEqual([...repoMix(repo('me/landing', false, [['HTML', 1], ['CSS', 1]]))], [])
+})
+
+test('an infrastructure repo with Terraform and a Dockerfile ranks only its scripts', () => {
+  const infra = repo('me/infra', false, [['HCL', 900], ['Dockerfile', 50], ['Shell', 50]])
+  assert.deepEqual([...repoMix(infra, ['main.tf', 'Dockerfile', 'deploy.sh'])], [['Shell', 1]])
+  assert.deepEqual([...repoMix(repo('me/tf', false, [['HCL', 1]]))], [])
 })
