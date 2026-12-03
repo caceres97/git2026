@@ -11,6 +11,8 @@ export const ja: Copy = {
     story: (index, total) => `${total} 枚中 ${index} 枚目`,
     tagline: 'GitHub での 1 年。',
     signIn: 'GitHub でサインイン',
+    signInPrivate: '非公開リポジトリも含める',
+    consentPrivate: 'GitHub に repo 権限を求めます。非公開リポジトリは件数にだけ加わり、名前やコミットは表示も保存もされません。',
     consent: '公開されているアクティビティだけを読み取ります。',
     star: 'GitHub でスターを付ける',
     sound: '音楽',
@@ -36,6 +38,7 @@ export const ja: Copy = {
     usual: 'まずは最初から',
     title: (day, time) => `${day} ${time}`,
     caption: (year) => `${year}年の最初のコミット。`,
+    hidden: '非公開リポジトリでのコミットでした。',
   },
   year: {
     eyebrow: 'あなたの 1 年を 1 日ずつ',
@@ -65,23 +68,31 @@ export const ja: Copy = {
     many: (total) => `${total} 言語を使いました`,
     dominantLine: (share, name, others) => `コミットの ${share} が ${name}。残りを ${others} 言語で分け合いました。`,
     manyLine: (total) => `今年のリポジトリには ${total} 言語が登場。なかでもこれらが中心でした。`,
+    onlyLine: (name) => `今年のコミットはすべて ${name} でした。`,
   },
   repos: {
     eyebrow: 'コミットの行き先',
     title: (name) => `1 位は ${name}`,
-    caption: (commits, repo, repos) => `${repo} に ${commits} コミット。今年プッシュした公開リポジトリは ${repos} 個。`,
+    hidden: '非公開リポジトリ',
+    hiddenRow: (language) => (language ? `非公開 · ${language}` : '非公開'),
+    caption: (commits, repo, repos, everything) =>
+      `${repo} に ${commits} コミット。今年プッシュした${everything ? '' : '公開'}リポジトリは ${repos} 個。`,
+    lines: (commits, added, removed) => `合計 ${commits} コミット、+${added} 行 / −${removed} 行。`,
+    single: (commits, repo) => `${commits} コミット、すべて ${repo} でした。`,
   },
   trail: {
     eyebrow: 'コミット以外にも',
     rows: { issues: '作成した Issue', pulls: 'プルリクエスト', reviews: 'レビュー' },
     title: (amount, kind) => ({ issues: `Issue ${amount} 件`, pulls: `プルリクエスト ${amount} 件`, reviews: `レビュー ${amount} 件` })[kind],
-    caption: '今年、公開リポジトリで作成し、提案し、読んだものすべて。',
+    caption: (everything) =>
+      everything ? '今年、非公開リポジトリも含めて作成し、提案し、読んだものすべて。' : '今年、公開リポジトリで作成し、提案し、読んだものすべて。',
   },
   orgs: {
     eyebrow: '一緒に作った仲間',
     single: (name) => `${name} ひとすじ`,
     many: (total) => `${total} の Organization で活動`,
-    caption: (name) => `公開コミット、プルリクエスト、Issue、レビューの多くは ${name} でした。`,
+    caption: (name, everything) =>
+      everything ? `仕事の多くは ${name} でした。` : `公開コミット、プルリクエスト、Issue、レビューの多くは ${name} でした。`,
   },
   external: {
     eyebrow: '自分のリポジトリの外へ',

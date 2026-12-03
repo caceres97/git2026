@@ -32,6 +32,9 @@ const sentences = (...parts: string[]) => parts.reduce((text, part) => (text.end
 
 const shortName = (repo: string) => (repo.split('/')[1] ?? repo).replace(/^-+/, '')
 
+/** A private repository has no name in the saved story; it is shown as "a private repo". */
+const repoLabel = (repo: string | null, copy: Copy, short = true) => (repo === null ? copy.repos.hidden : short ? shortName(repo) : repo)
+
 const introSlide = ({ wrapped, copy, format }: Scene): Slide => {
   const { user, totals, year } = wrapped
   const hidden = totals.privateShare > 0 ? format.percent(totals.privateShare) : null
@@ -57,8 +60,12 @@ const firstSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
       blocks: [
         { kind: 'eyebrow', text: localHour(first.at, first.offset) < 6 ? copy.first.early : copy.first.usual },
         { kind: 'title', text: copy.first.title(format.day(first.at, first.offset), format.time(first.at, first.offset)) },
-        { kind: 'commit', message: first.message, sha: first.sha.slice(0, 7), repo: first.repo },
-        { kind: 'caption', text: copy.first.caption(year) },
+        ...(first.message !== null && first.sha !== null && first.repo !== null
+          ? [
+              { kind: 'commit', message: first.message, sha: first.sha.slice(0, 7), repo: first.repo } as const,
+              { kind: 'caption', text: copy.first.caption(year) } as const,
+            ]
+          : [{ kind: 'caption', text: sentences(copy.first.caption(year), copy.first.hidden) } as const]),
       ],
     },
   ]
@@ -150,9 +157,12 @@ const languageSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
         { kind: 'ranking', rows: top.map((language) => ({ name: language.name, value: format.percent(language.share) })) },
         {
           kind: 'caption',
-          text: dominant
-            ? copy.languages.dominantLine(format.percent(first.share), first.name, format.count(count - 1))
-            : copy.languages.manyLine(format.count(count)),
+          text:
+            count === 1
+              ? copy.languages.onlyLine(first.name)
+              : dominant
+                ? copy.languages.dominantLine(format.percent(first.share), first.name, format.count(count - 1))
+                : copy.languages.manyLine(format.count(count)),
         },
       ],
     },
@@ -163,15 +173,34 @@ const repoSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
   const { topRepos, totals } = wrapped
   const [first] = topRepos
   if (!first) return []
+  const everything = wrapped.private === true
+  const lines =
+    totals.additions === undefined || totals.deletions === undefined
+      ? []
+      : [copy.repos.lines(format.count(totals.commits), format.count(totals.additions), format.count(totals.deletions))]
   return [
     {
       id: 'repos',
       palette: 'tide',
       blocks: [
         { kind: 'eyebrow', text: copy.repos.eyebrow },
-        { kind: 'title', text: copy.repos.title(shortName(first.name)) },
-        { kind: 'ranking', rows: topRepos.map((repo) => ({ name: shortName(repo.name), value: format.count(repo.commits) })) },
-        { kind: 'caption', text: copy.repos.caption(format.count(first.commits), first.name, format.count(totals.repos)) },
+        { kind: 'title', text: copy.repos.title(capitalised(repoLabel(first.name, copy))) },
+        {
+          kind: 'ranking',
+          rows: topRepos.map((repo) => ({
+            name: repo.name === null ? copy.repos.hiddenRow(repo.language ?? null) : shortName(repo.name),
+            value: format.count(repo.commits),
+          })),
+        },
+        {
+          kind: 'caption',
+          text: sentences(
+            totals.repos === 1
+              ? copy.repos.single(format.count(first.commits), repoLabel(first.name, copy, false))
+              : copy.repos.caption(format.count(first.commits), repoLabel(first.name, copy, false), format.count(totals.repos), everything),
+            ...lines,
+          ),
+        },
       ],
     },
   ]
@@ -194,7 +223,7 @@ const trailSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
         { kind: 'eyebrow', text: copy.trail.eyebrow },
         { kind: 'title', text: copy.trail.title(format.count(first.amount), first.kind) },
         { kind: 'ranking', rows: rows.map((row) => ({ name: copy.trail.rows[row.kind], value: format.count(row.amount) })) },
-        { kind: 'caption', text: copy.trail.caption },
+        { kind: 'caption', text: copy.trail.caption(wrapped.private === true) },
       ],
     },
   ]
@@ -212,7 +241,7 @@ const orgSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
         { kind: 'eyebrow', text: copy.orgs.eyebrow },
         { kind: 'title', text: orgs.length === 1 ? copy.orgs.single(first.name) : copy.orgs.many(format.count(orgs.length)) },
         { kind: 'ranking', rows: orgs.slice(0, TOP_ORGS).map((org) => ({ name: org.name, image: org.avatarUrl })) },
-        { kind: 'caption', text: copy.orgs.caption(first.name) },
+        { kind: 'caption', text: copy.orgs.caption(first.name, wrapped.private === true) },
       ],
     },
   ]
@@ -278,7 +307,7 @@ const archetypeLine = ({ wrapped, copy, format }: Scene): string => {
   const { totals, topRepo, clock, calendar, archetype } = wrapped
   const lines: Record<ArchetypeId, () => string> = {
     starter: () => copy.archetype.starter(format.count(totals.repos), format.percent(topRepo?.share ?? 0)),
-    finisher: () => copy.archetype.finisher(format.percent(topRepo?.share ?? 0), topRepo?.name ?? ''),
+    finisher: () => copy.archetype.finisher(format.percent(topRepo?.share ?? 0), topRepo ? repoLabel(topRepo.name, copy, false) : ''),
     night: () => copy.archetype.night(format.percent(clock.nightShare)),
     weekender: () => copy.archetype.weekender(format.percent(clock.weekendShare)),
     reviewer: () => copy.archetype.reviewer(format.count(totals.reviews)),

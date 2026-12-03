@@ -11,6 +11,8 @@ export const en: Copy = {
     story: (index, total) => `Story ${index} of ${total}`,
     tagline: 'Your year on GitHub.',
     signIn: 'Sign in with GitHub',
+    signInPrivate: 'Include my private repos',
+    consentPrivate: 'Asks GitHub for the repo permission. Private repos only add up to counts: their names and commits are never shown or saved.',
     consent: 'We only read your public activity.',
     star: 'Star on GitHub',
     sound: 'Music',
@@ -36,6 +38,7 @@ export const en: Copy = {
     usual: 'First things first',
     title: (day, time) => `${day}, ${time}`,
     caption: (year) => `Your first commit of ${year}.`,
+    hidden: 'It landed in a private repo.',
   },
   year: {
     eyebrow: 'Your year, day by day',
@@ -65,23 +68,33 @@ export const en: Copy = {
     many: (total) => `You spoke ${total} languages`,
     dominantLine: (share, name, others) => `${share} of your commits went to ${name}. The other ${others} languages shared what was left.`,
     manyLine: (total) => `${total} languages showed up in your repos this year. These got most of you.`,
+    onlyLine: (name) => `Every commit you made this year was ${name}.`,
   },
   repos: {
     eyebrow: 'Where your commits went',
     title: (name) => `${name} came first`,
-    caption: (commits, repo, repos) => `${commits} commits to ${repo}, out of ${repos} public repos you pushed to.`,
+    hidden: 'a private repo',
+    hiddenRow: (language) => (language ? `Private · ${language}` : 'Private'),
+    caption: (commits, repo, repos, everything) =>
+      `${commits} commits to ${repo}, out of ${repos} ${everything ? '' : 'public '}repos you pushed to.`,
+    lines: (commits, added, removed) => `${commits} commits in all: +${added} and −${removed} lines.`,
+    single: (commits, repo) => `${commits} commits, every one of them to ${repo}.`,
   },
   trail: {
     eyebrow: 'Beyond the commits',
     rows: { issues: 'Issues opened', pulls: 'Pull requests', reviews: 'Reviews' },
     title: (amount, kind) => `${amount} ${{ issues: 'issues opened', pulls: 'pull requests', reviews: 'reviews' }[kind]}`,
-    caption: 'Everything you opened, proposed and read in public repos this year.',
+    caption: (everything) =>
+      everything
+        ? 'Everything you opened, proposed and read this year, private repos included.'
+        : 'Everything you opened, proposed and read in public repos this year.',
   },
   orgs: {
     eyebrow: 'Who you built with',
     single: (name) => `All in on ${name}`,
     many: (total) => `You showed up in ${total} orgs`,
-    caption: (name) => `${name} got the most of your public commits, pull requests, issues and reviews.`,
+    caption: (name, everything) =>
+      everything ? `${name} got the most of your work.` : `${name} got the most of your public commits, pull requests, issues and reviews.`,
   },
   external: {
     eyebrow: 'Beyond your own repos',

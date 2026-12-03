@@ -11,6 +11,8 @@ export const zh: Copy = {
     story: (index, total) => `第 ${index} / ${total} 页`,
     tagline: '你在 GitHub 的一年。',
     signIn: '使用 GitHub 登录',
+    signInPrivate: '包括我的私有仓库',
+    consentPrivate: '会向 GitHub 申请 repo 权限。私有仓库只计入统计：名称和提交永远不会显示或保存。',
     consent: '我们只读取你的公开活动。',
     star: '在 GitHub 上点个 Star',
     sound: '音乐',
@@ -36,6 +38,7 @@ export const zh: Copy = {
     usual: '先从头说起',
     title: (day, time) => `${day} ${time}`,
     caption: (year) => `你 ${year} 年的第一次提交。`,
+    hidden: '它在一个私有仓库里。',
   },
   year: {
     eyebrow: '你的一年，逐日回看',
@@ -65,23 +68,30 @@ export const zh: Copy = {
     many: (total) => `你用了 ${total} 种语言`,
     dominantLine: (share, name, others) => `${share} 的提交写的是 ${name}。其余 ${others} 种语言分了剩下的。`,
     manyLine: (total) => `今年你的仓库里出现了 ${total} 种语言。这几种占了大头。`,
+    onlyLine: (name) => `你今年的每一次提交都是 ${name}。`,
   },
   repos: {
     eyebrow: '你的提交去了哪里',
     title: (name) => `${name} 排第一`,
-    caption: (commits, repo, repos) => `${repo} 有 ${commits} 次提交，你今年一共推送了 ${repos} 个公开仓库。`,
+    hidden: '一个私有仓库',
+    hiddenRow: (language) => (language ? `私有 · ${language}` : '私有'),
+    caption: (commits, repo, repos, everything) =>
+      `${repo} 有 ${commits} 次提交，你今年一共推送了 ${repos} 个${everything ? '' : '公开'}仓库。`,
+    lines: (commits, added, removed) => `一共 ${commits} 次提交：+${added} 行，−${removed} 行。`,
+    single: (commits, repo) => `${commits} 次提交，全部在 ${repo}。`,
   },
   trail: {
     eyebrow: '提交之外',
     rows: { issues: '创建的 Issue', pulls: 'Pull Request', reviews: '代码审查' },
     title: (amount, kind) => ({ issues: `${amount} 个 Issue`, pulls: `${amount} 个 Pull Request`, reviews: `${amount} 次代码审查` })[kind],
-    caption: '今年你在公开仓库里提出、提交和审查的一切。',
+    caption: (everything) => (everything ? '今年你提出、提交和审查的一切，包括私有仓库。' : '今年你在公开仓库里提出、提交和审查的一切。'),
   },
   orgs: {
     eyebrow: '你和谁一起构建',
     single: (name) => `全部投入 ${name}`,
     many: (total) => `你出现在 ${total} 个组织`,
-    caption: (name) => `${name} 拿走了你大部分的公开提交、Pull Request、Issue 和审查。`,
+    caption: (name, everything) =>
+      everything ? `${name} 拿走了你大部分的工作。` : `${name} 拿走了你大部分的公开提交、Pull Request、Issue 和审查。`,
   },
   external: {
     eyebrow: '走出自己的仓库',
