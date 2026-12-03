@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { isWrittenCode, languageOfFile, repoMix } from '../src/wrapped/languages.js'
+import { isProgramming, isWrittenCode, languageOfFile, repoMix } from '../src/wrapped/languages.js'
 import { repo } from './fixtures.js'
 
 const known = new Set(['TypeScript', 'C++', 'Dockerfile', 'Blade', 'PHP', 'PLpgSQL'])
@@ -36,4 +36,17 @@ test('only written code counts toward lines', () => {
   assert.equal(isWrittenCode('src/__snapshots__/form.test.tsx.snap', ts), false)
   assert.equal(isWrittenCode('src/gql/__generated__/types.ts', ts), false)
   assert.equal(isWrittenCode('main.go', ts), false)
+})
+
+test('HTML, CSS and templates are not ranked as languages', () => {
+  assert.equal(isProgramming('HTML'), false)
+  assert.equal(isProgramming('CSS'), false)
+  assert.equal(isProgramming('SCSS'), false)
+  assert.equal(isProgramming('Blade'), false)
+  assert.equal(isProgramming('TypeScript'), true)
+  assert.equal(isProgramming('Vue'), true)
+  const site = repo('me/site', false, [['HTML', 800], ['CSS', 150], ['JavaScript', 50]])
+  assert.deepEqual([...repoMix(site, ['index.html', 'styles.css', 'app.js'])], [['JavaScript', 1]])
+  assert.deepEqual([...repoMix(site, ['README.md'])], [['JavaScript', 1]])
+  assert.deepEqual([...repoMix(repo('me/landing', false, [['HTML', 1], ['CSS', 1]]))], [])
 })

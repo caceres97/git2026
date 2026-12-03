@@ -40,17 +40,33 @@ export const languageOfFile = (path: string, known: ReadonlySet<string>): string
 }
 
 /**
+ * Markup, styling and templating that GitHub's linguist does not class as programming languages. They are left out of
+ * the language ranking, so a repository's commits split only across the programming languages in it.
+ * Vue, Svelte and Astro stay: their components carry the script code.
+ */
+const NOT_PROGRAMMING = new Set([
+  'HTML', 'CSS', 'SCSS', 'Sass', 'Less', 'Stylus', 'PostCSS',
+  'MDX', 'Markdown', 'TeX',
+  'Twig', 'EJS', 'Handlebars', 'Pug', 'Liquid', 'Blade', 'HTML+ERB', 'HTML+Razor', 'Jinja', 'Nunjucks', 'Mustache',
+])
+
+export const isProgramming = (language: string): boolean => !NOT_PROGRAMMING.has(language)
+
+/**
  * How one repository's commits split across languages, as shares that add up to 1.
  * Uses the files your sampled commits touched; with no usable sample, the repository's byte share.
  */
 export const repoMix = (repo: RepoActivity, files: readonly string[] = []): Map<string, number> => {
+  // Map files against every language GitHub found, so a .css file is recognised as CSS and then dropped,
+  // instead of being guessed as something else.
   const known = new Set(repo.languages.map((language) => language.name))
   const counted = new Map<string, number>()
   for (const file of files) {
     const language = languageOfFile(file, known)
-    if (language) counted.set(language, (counted.get(language) ?? 0) + 1)
+    if (language && isProgramming(language)) counted.set(language, (counted.get(language) ?? 0) + 1)
   }
-  const source = counted.size > 0 ? counted : new Map(repo.languages.map((language) => [language.name, language.size]))
+  const bytes = repo.languages.filter((language) => isProgramming(language.name))
+  const source = counted.size > 0 ? counted : new Map(bytes.map((language) => [language.name, language.size]))
   const whole = [...source.values()].reduce((sum, value) => sum + value, 0)
   return new Map(whole === 0 ? [] : [...source].map(([name, value]) => [name, value / whole]))
 }
