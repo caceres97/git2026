@@ -1,3 +1,4 @@
+import { spaceAfter, spaceBefore } from './spacing'
 import type { Copy } from './types'
 
 export const zh: Copy = {
@@ -72,13 +73,13 @@ export const zh: Copy = {
   },
   repos: {
     eyebrow: '你的提交去了哪里',
-    title: (name) => `${name} 排第一`,
+    title: (name) => `${spaceAfter(name)}排第一`,
     hidden: '一个私有仓库',
     hiddenRow: (language) => (language ? `私有 · ${language}` : '私有'),
     caption: (commits, repo, repos, everything) =>
-      `${repo} 有 ${commits} 次提交，你今年一共推送了 ${repos} 个${everything ? '' : '公开'}仓库。`,
+      `${spaceAfter(repo)}有 ${commits} 次提交，你今年一共推送了 ${repos} 个${everything ? '' : '公开'}仓库。`,
     lines: (commits, added, removed) => `一共 ${commits} 次提交，代码 +${added} 行，−${removed} 行。`,
-    single: (commits, repo) => `${commits} 次提交，全部在 ${repo}。`,
+    single: (commits, repo) => `${commits} 次提交，全部在${spaceBefore(repo)}。`,
   },
   trail: {
     eyebrow: '提交之外',
@@ -89,9 +90,10 @@ export const zh: Copy = {
   orgs: {
     eyebrow: '你和谁一起构建',
     single: (name) => `全部投入 ${name}`,
+    with: (name) => `你和 ${name} 一起构建`,
     many: (total) => `你出现在 ${total} 个组织`,
     caption: (name, everything) =>
-      everything ? `${name} 拿走了你大部分的工作。` : `${name} 拿走了你大部分的公开提交、Pull Request、Issue 和审查。`,
+      everything ? '只显示你公开了成员身份的组织。' : `${name} 拿走了你大部分的公开提交、Pull Request、Issue 和审查。`,
   },
   external: {
     eyebrow: '走出自己的仓库',
@@ -124,7 +126,7 @@ export const zh: Copy = {
       gardener: '园丁',
     },
     starter: (repos, share) => `今年你推送了 ${repos} 个仓库，没有哪一个占到你的 ${share} 以上。`,
-    finisher: (share, repo) => `${share} 的提交都给了 ${repo}。你选定一件事，就把它做完。`,
+    finisher: (share, repo) => `${share} 的提交都给了${spaceBefore(repo)}。你选定一件事，就把它做完。`,
     night: (share) => `${share} 的提交发生在晚上 10 点到凌晨 5 点之间。灯关了，终端没关。`,
     weekender: (share) => `${share} 的提交发生在周六或周日。休息留给周一。`,
     reviewer: (reviews) => `你审查了 ${reviews} 个 Pull Request。别人能发布，是因为你在读。`,

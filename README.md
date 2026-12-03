@@ -34,7 +34,7 @@ By default it reads public activity only and asks GitHub for no permissions. You
 | Beyond commits | Issues, pull requests and reviews |
 | Organizations | Who you built with |
 | Open source | The best-known project that merged your code |
-| Stars | Stars your repositories gained this year |
+| Stars | Stars your repositories gained this year (skipped with none new and fewer than 10 in all) |
 | Achievements | Your GitHub badges |
 | Archetype | One of six developer types, picked from your own numbers |
 

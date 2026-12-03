@@ -61,7 +61,14 @@ export type Copy = {
     single: (commits: string, repo: string) => string
   }
   trail: { eyebrow: string; rows: Record<TrailKind, string>; title: (amount: string, kind: TrailKind) => string; caption: (everything: boolean) => string }
-  orgs: { eyebrow: string; single: (name: string) => string; many: (total: string) => string; caption: (name: string, everything: boolean) => string }
+  orgs: {
+    eyebrow: string
+    single: (name: string) => string
+    /** Title for one org in private mode, where orgs with a private membership are hidden and "all in" may be false. */
+    with: (name: string) => string
+    many: (total: string) => string
+    caption: (name: string, everything: boolean) => string
+  }
   external: {
     eyebrow: string
     title: (name: string) => string

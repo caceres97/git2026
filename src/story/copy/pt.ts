@@ -92,10 +92,11 @@ export const pt: Copy = {
   orgs: {
     eyebrow: 'Com quem você construiu',
     single: (name) => `Tudo em ${name}`,
+    with: (name) => `Você construiu com ${name}`,
     many: (total) => `Você esteve em ${total} organizações`,
     caption: (name, everything) =>
       everything
-        ? `${name} ficou com a maior parte do seu trabalho.`
+        ? 'Só aparecem as organizações em que sua participação é pública.'
         : `${name} ficou com a maior parte dos seus commits, pull requests, issues e revisões públicas.`,
   },
   external: {

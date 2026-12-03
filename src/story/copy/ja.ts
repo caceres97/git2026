@@ -1,3 +1,4 @@
+import { spaceAfter, spaceBefore } from './spacing'
 import type { Copy } from './types'
 
 export const ja: Copy = {
@@ -72,13 +73,13 @@ export const ja: Copy = {
   },
   repos: {
     eyebrow: 'コミットの行き先',
-    title: (name) => `1 位は ${name}`,
+    title: (name) => `1 位は${spaceBefore(name)}`,
     hidden: '非公開リポジトリ',
     hiddenRow: (language) => (language ? `非公開 · ${language}` : '非公開'),
     caption: (commits, repo, repos, everything) =>
-      `${repo} に ${commits} コミット。今年プッシュした${everything ? '' : '公開'}リポジトリは ${repos} 個。`,
+      `${spaceAfter(repo)}に ${commits} コミット。今年プッシュした${everything ? '' : '公開'}リポジトリは ${repos} 個。`,
     lines: (commits, added, removed) => `合計 ${commits} コミット、コード +${added} 行 / −${removed} 行。`,
-    single: (commits, repo) => `${commits} コミット、すべて ${repo} でした。`,
+    single: (commits, repo) => `${commits} コミット、すべて${spaceBefore(spaceAfter(repo))}でした。`,
   },
   trail: {
     eyebrow: 'コミット以外にも',
@@ -90,9 +91,12 @@ export const ja: Copy = {
   orgs: {
     eyebrow: '一緒に作った仲間',
     single: (name) => `${name} ひとすじ`,
+    with: (name) => `${name} と一緒に`,
     many: (total) => `${total} の Organization で活動`,
     caption: (name, everything) =>
-      everything ? `仕事の多くは ${name} でした。` : `公開コミット、プルリクエスト、Issue、レビューの多くは ${name} でした。`,
+      everything
+        ? 'メンバーシップを公開している Organization だけを表示しています。'
+        : `公開コミット、プルリクエスト、Issue、レビューの多くは ${name} でした。`,
   },
   external: {
     eyebrow: '自分のリポジトリの外へ',
@@ -125,7 +129,7 @@ export const ja: Copy = {
       gardener: 'ガーデナー',
     },
     starter: (repos, share) => `今年 ${repos} 個のリポジトリにプッシュ。どれも全体の ${share} を超えませんでした。`,
-    finisher: (share, repo) => `コミットの ${share} が ${repo}。ひとつ選んで、最後までやり切るタイプです。`,
+    finisher: (share, repo) => `コミットの ${share} が${spaceBefore(repo)}。ひとつ選んで、最後までやり切るタイプです。`,
     night: (share) => `コミットの ${share} は 22 時から 5 時の間。明かりは消えても、ターミナルは消えません。`,
     weekender: (share) => `コミットの ${share} は土曜か日曜。休みは月曜にとっておきましょう。`,
     reviewer: (reviews) => `プルリクエストを ${reviews} 件レビュー。あなたが読むから、みんながリリースできます。`,

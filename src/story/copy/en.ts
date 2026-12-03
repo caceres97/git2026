@@ -92,9 +92,12 @@ export const en: Copy = {
   orgs: {
     eyebrow: 'Who you built with',
     single: (name) => `All in on ${name}`,
+    with: (name) => `You built with ${name}`,
     many: (total) => `You showed up in ${total} orgs`,
     caption: (name, everything) =>
-      everything ? `${name} got the most of your work.` : `${name} got the most of your public commits, pull requests, issues and reviews.`,
+      everything
+        ? 'Only organisations where your membership is public are shown.'
+        : `${name} got the most of your public commits, pull requests, issues and reviews.`,
   },
   external: {
     eyebrow: 'Beyond your own repos',

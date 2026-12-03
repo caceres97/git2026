@@ -26,6 +26,8 @@ type Scene = { wrapped: Wrapped; copy: Copy; format: Format }
 const TOP_ORGS = 5
 const SHELF = 6
 const KNOWN_PROJECT = 50
+/** Below this many stars, with none gained this year, the stars slide has nothing to say and is skipped. */
+const FEW_STARS = 10
 const DOMINANT = 0.6
 
 const sentences = (...parts: string[]) => parts.reduce((text, part) => (text.endsWith('。') ? text + part : `${text} ${part}`))
@@ -239,7 +241,16 @@ const orgSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
       palette: 'violet',
       blocks: [
         { kind: 'eyebrow', text: copy.orgs.eyebrow },
-        { kind: 'title', text: orgs.length === 1 ? copy.orgs.single(first.name) : copy.orgs.many(format.count(orgs.length)) },
+        {
+          kind: 'title',
+          // In private mode an org with a private membership is left out, so "all in" on the one shown may be false.
+          text:
+            orgs.length > 1
+              ? copy.orgs.many(format.count(orgs.length))
+              : wrapped.private === true
+                ? copy.orgs.with(first.name)
+                : copy.orgs.single(first.name),
+        },
         { kind: 'ranking', rows: orgs.slice(0, TOP_ORGS).map((org) => ({ name: org.name, image: org.avatarUrl })) },
         { kind: 'caption', text: copy.orgs.caption(first.name, wrapped.private === true) },
       ],
@@ -268,7 +279,7 @@ const externalSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
 
 const starSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
   const { stars, year } = wrapped
-  if (stars.total === 0) return []
+  if (stars.gained === 0 && stars.total < FEW_STARS) return []
   const lead = stars.top ? [copy.stars.lead(shortName(stars.top.name), format.count(stars.top.stars))] : []
   return [
     {
@@ -287,7 +298,9 @@ const achievementSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
   const { achievements } = wrapped
   if (achievements.length === 0) return []
   const shelf = achievements.slice(0, SHELF)
-  const best = [...achievements].sort((a, b) => b.tier - a.tier)[0]
+  const [best, runnerUp] = [...achievements].sort((a, b) => b.tier - a.tier)
+  // Name a highest badge only when one stands alone; a tie at the top has no single highest.
+  const highest = best && best.tier > 1 && (!runnerUp || runnerUp.tier < best.tier) ? best : null
   const names = copy.achievements.shelf(format.list(shelf.map((badge) => badge.name)))
   return [
     {
@@ -297,7 +310,7 @@ const achievementSlides = ({ wrapped, copy, format }: Scene): Slide[] => {
         { kind: 'eyebrow', text: copy.achievements.eyebrow },
         { kind: 'title', text: copy.achievements.title(achievements.length) },
         { kind: 'badges', items: shelf.map((badge) => ({ url: badge.imageUrl, tier: badge.tier })) },
-        { kind: 'caption', text: best && best.tier > 1 ? sentences(names, copy.achievements.highest(best.name, best.tier)) : names },
+        { kind: 'caption', text: highest ? sentences(names, copy.achievements.highest(highest.name, highest.tier)) : names },
       ],
     },
   ]

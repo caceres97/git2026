@@ -145,3 +145,49 @@ describe('wording', () => {
     assert.ok(text.includes('el >99% en privado'))
   })
 })
+
+describe('other slides', () => {
+  const base = () =>
+    buildWrapped({ ...EMPTY, year: 2026, profile: profile([repo('acme/app', true)]), commits: [commit('acme/app', '2026-02-01T15:00:00Z')], private: true })
+
+  test('private mode never claims one shown org got most of the work', () => {
+    const wrapped = { ...base(), orgs: [{ name: 'OpenOrg', avatarUrl: 'x', contributions: 6 }] }
+    const orgs = buildSlides(wrapped, 'es').find((slide) => slide.id === 'orgs')
+    const text = orgs ? slideText(orgs) : ''
+    assert.ok(text.includes('Construiste con OpenOrg'))
+    assert.ok(text.includes('Solo aparecen las organizaciones donde tu membresía es pública.'))
+    assert.ok(!text.includes('Todo en') && !text.includes('mayor parte'))
+  })
+
+  test('a tie at the top tier names no single highest badge', () => {
+    const badge = (name: string, tier: number) => ({ id: name, name, imageUrl: 'x', tier })
+    const tied = { ...base(), achievements: [badge('Pull Shark', 4), badge('Pair Extraordinaire', 4), badge('YOLO', 1)] }
+    const alone = { ...base(), achievements: [badge('Pull Shark', 4), badge('Pair Extraordinaire', 2)] }
+    const caption = (wrapped: typeof tied) => slideText(buildSlides(wrapped, 'en').find((slide) => slide.id === 'achievements')!)
+    assert.ok(!caption(tied).includes('highest'))
+    assert.ok(caption(alone).includes('Pull Shark is your highest, at x4.'))
+  })
+
+  test('Chinese and Japanese keep CJK words flush and Latin names spaced', () => {
+    const text = (locale: 'zh' | 'ja') => slideText(buildSlides(base(), locale).find((slide) => slide.id === 'repos')!)
+    assert.ok(text('zh').includes('一个私有仓库排第一'))
+    assert.ok(text('ja').includes('1 位は非公開リポジトリ'))
+    const open = buildWrapped({ ...EMPTY, year: 2026, profile: profile([repo('me/app', false)]), commits: [commit('me/app', '2026-02-01T15:00:00Z')] })
+    assert.ok(slideText(buildSlides(open, 'zh').find((slide) => slide.id === 'repos')!).includes('App 排第一'))
+  })
+})
+
+describe('stars slide', () => {
+  const withStars = (total: number, gained: number) => ({
+    ...buildWrapped({ ...EMPTY, year: 2026, profile: profile([repo('me/a', false)]), commits: [commit('me/a', '2026-02-01T15:00:00Z')] }),
+    stars: { total, gained, top: { name: 'me/a', stars: total } },
+  })
+  const shown = (total: number, gained: number) => buildSlides(withStars(total, gained), 'es').some((slide) => slide.id === 'stars')
+
+  test('a handful of old stars is skipped; new stars or a real count are shown', () => {
+    assert.equal(shown(2, 0), false)
+    assert.equal(shown(9, 0), false)
+    assert.equal(shown(10, 0), true)
+    assert.equal(shown(2, 1), true)
+  })
+})
