@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict'
 import { test } from 'node:test'
-import { languageOfFile, repoMix } from '../src/wrapped/languages.js'
+import { isWrittenCode, languageOfFile, repoMix } from '../src/wrapped/languages.js'
 import { repo } from './fixtures.js'
 
 const known = new Set(['TypeScript', 'C++', 'Dockerfile', 'Blade', 'PHP', 'PLpgSQL'])
@@ -22,4 +22,18 @@ test('repoMix uses touched files and falls back to byte share', () => {
   assert.deepEqual([...repoMix(mixed, ['a.ts', 'b.ts', 'c.php', 'd.md'])], [['TypeScript', 2 / 3], ['PHP', 1 / 3]])
   assert.deepEqual([...repoMix(mixed, ['notes.md'])], [['TypeScript', 0.5], ['PHP', 0.5]])
   assert.deepEqual([...repoMix(repo('me/empty', false, []))], [])
+})
+
+test('only written code counts toward lines', () => {
+  const ts = new Set(['TypeScript', 'JavaScript', 'CSS'])
+  assert.equal(isWrittenCode('src/forms/SaleForm.tsx', ts), true)
+  assert.equal(isWrittenCode('package-lock.json', ts), false)
+  assert.equal(isWrittenCode('apps/dashboard/pnpm-lock.yaml', ts), false)
+  assert.equal(isWrittenCode('docs/api.md', ts), false)
+  assert.equal(isWrittenCode('tests/fixtures/scenario.json', ts), false)
+  assert.equal(isWrittenCode('dist/bundle.js', ts), false)
+  assert.equal(isWrittenCode('public/vendor/chart.min.js', ts), false)
+  assert.equal(isWrittenCode('src/__snapshots__/form.test.tsx.snap', ts), false)
+  assert.equal(isWrittenCode('src/gql/__generated__/types.ts', ts), false)
+  assert.equal(isWrittenCode('main.go', ts), false)
 })

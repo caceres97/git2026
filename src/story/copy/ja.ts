@@ -77,7 +77,7 @@ export const ja: Copy = {
     hiddenRow: (language) => (language ? `非公開 · ${language}` : '非公開'),
     caption: (commits, repo, repos, everything) =>
       `${repo} に ${commits} コミット。今年プッシュした${everything ? '' : '公開'}リポジトリは ${repos} 個。`,
-    lines: (commits, added, removed) => `合計 ${commits} コミット、+${added} 行 / −${removed} 行。`,
+    lines: (commits, added, removed) => `合計 ${commits} コミット、コード +${added} 行 / −${removed} 行。`,
     single: (commits, repo) => `${commits} コミット、すべて ${repo} でした。`,
   },
   trail: {

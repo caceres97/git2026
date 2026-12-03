@@ -54,3 +54,19 @@ export const repoMix = (repo: RepoActivity, files: readonly string[] = []): Map<
   const whole = [...source.values()].reduce((sum, value) => sum + value, 0)
   return new Map(whole === 0 ? [] : [...source].map(([name, value]) => [name, value / whole]))
 }
+
+/** Paths that hold built, vendored or generated output, which nobody wrote line by line. */
+const GENERATED = [
+  /(^|\/)(node_modules|vendor|vendors|third_party|dist|build|out|\.next|\.nuxt|coverage|__snapshots__|__generated__|generated)\//i,
+  /\.min\.(js|css)$/i,
+  /\.(map|snap)$/i,
+  /(\.pb\.go|_pb2\.py|\.g\.dart|\.freezed\.dart|\.designer\.cs)$/i,
+  /\.generated\.\w+$/i,
+]
+
+/**
+ * Whether a file's lines count as code you wrote: its extension maps to a language GitHub found in the repository
+ * (so lockfiles, JSON fixtures, Markdown and SVG never count) and it is not built, vendored or generated output.
+ */
+export const isWrittenCode = (path: string, known: ReadonlySet<string>): boolean =>
+  languageOfFile(path, known) !== null && !GENERATED.some((pattern) => pattern.test(path))

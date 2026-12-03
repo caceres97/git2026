@@ -77,7 +77,7 @@ export const zh: Copy = {
     hiddenRow: (language) => (language ? `私有 · ${language}` : '私有'),
     caption: (commits, repo, repos, everything) =>
       `${repo} 有 ${commits} 次提交，你今年一共推送了 ${repos} 个${everything ? '' : '公开'}仓库。`,
-    lines: (commits, added, removed) => `一共 ${commits} 次提交：+${added} 行，−${removed} 行。`,
+    lines: (commits, added, removed) => `一共 ${commits} 次提交，代码 +${added} 行，−${removed} 行。`,
     single: (commits, repo) => `${commits} 次提交，全部在 ${repo}。`,
   },
   trail: {

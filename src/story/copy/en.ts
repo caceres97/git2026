@@ -77,7 +77,7 @@ export const en: Copy = {
     hiddenRow: (language) => (language ? `Private · ${language}` : 'Private'),
     caption: (commits, repo, repos, everything) =>
       `${commits} commits to ${repo}, out of ${repos} ${everything ? '' : 'public '}repos you pushed to.`,
-    lines: (commits, added, removed) => `${commits} commits in all: +${added} and −${removed} lines.`,
+    lines: (commits, added, removed) => `${commits} commits in all: +${added} and −${removed} lines of code.`,
     single: (commits, repo) => `${commits} commits, every one of them to ${repo}.`,
   },
   trail: {

@@ -2,7 +2,8 @@ import { fetchAchievements } from './achievements.js'
 import {
   createGraph,
   createRest,
-  fetchCommitFiles,
+  fetchCommitDetail,
+  type ChangedFile,
   fetchCommits,
   fetchExternal,
   fetchOwnRepos,
@@ -14,6 +15,7 @@ import {
   type Rest,
 } from './github.js'
 import { buildWrapped } from './insights.js'
+import { isWrittenCode } from './languages.js'
 import { sampleOffsets, spread } from './offsets.js'
 import type { Commit, OrgActivity, RepoActivity, Wrapped } from './types.js'
 
@@ -31,6 +33,48 @@ const FILE_BUDGET = 150
  * limit (vercel.json). Repositories not started are counted in `coverage.skipped` (saved, not shown on a slide yet).
  */
 const READ_BUDGET_MS = 150_000
+/** A commit this big (lines added plus removed) is re-read file by file so lockfiles and generated code drop out. */
+const BIG_COMMIT = 500
+/** Most big commits re-read per story, largest first; smaller ones beyond it keep GitHub's total. */
+const LINE_CHECKS = 250
+
+type Detail = (commit: Commit) => Promise<ChangedFile[] | null>
+
+/** Reads each commit's files once, whether languages or line counts asked first. */
+const detailReader = (rest: Rest): Detail => {
+  const seen = new Map<string, Promise<ChangedFile[] | null>>()
+  return (commit) => {
+    const key = `${commit.repo}@${commit.sha}`
+    const known = seen.get(key) ?? fetchCommitDetail(rest, commit.repo, commit.sha).catch(() => null)
+    seen.set(key, known)
+    return known
+  }
+}
+
+/**
+ * GitHub's per-commit totals count every file, so one lockfile update adds thousands of lines. The biggest commits are
+ * re-read and only lines in written code are kept (see `isWrittenCode`). A commit that cannot be read keeps its total.
+ */
+export const countWrittenLines = async (detail: Detail, commits: Commit[], repos: RepoActivity[]): Promise<Commit[]> => {
+  const languages = new Map(repos.map((repo) => [repo.name, new Set(repo.languages.map((language) => language.name))]))
+  const big = commits
+    .filter((commit) => !commit.merge && commit.additions + commit.deletions > BIG_COMMIT)
+    .sort((a, b) => b.additions + b.deletions - (a.additions + a.deletions))
+    .slice(0, LINE_CHECKS)
+  const files = await pooled(big, PARALLEL_REPOS, detail)
+  const recounted = new Map<string, { additions: number; deletions: number }>()
+  big.forEach((commit, index) => {
+    const found = files[index]
+    if (!found) return
+    const known = languages.get(commit.repo) ?? new Set<string>()
+    const written = found.filter((file) => isWrittenCode(file.filename, known))
+    recounted.set(commit.sha, {
+      additions: written.reduce((sum, file) => sum + file.additions, 0),
+      deletions: written.reduce((sum, file) => sum + file.deletions, 0),
+    })
+  })
+  return commits.map((commit) => ({ ...commit, ...recounted.get(commit.sha) }))
+}
 
 export type Options = { private?: boolean }
 
@@ -48,12 +92,12 @@ export const onceEach = (lists: Commit[][]): Commit[][] => {
 
 export type Generated = { wrapped: Wrapped; commits: number; repos: number; samples: number; skipped: number }
 
-const sampleFiles = async (rest: Rest, commits: Commit[]): Promise<Record<string, string[]>> => {
+const sampleFiles = async (detail: Detail, commits: Commit[]): Promise<Record<string, string[]>> => {
   const byRepo = new Map<string, Commit[]>()
   for (const commit of commits) if (!commit.merge) byRepo.set(commit.repo, [...(byRepo.get(commit.repo) ?? []), commit])
   const busiest = [...byRepo.values()].sort((a, b) => b.length - a.length)
   const picks = busiest.flatMap((list) => spread(list, FILE_SAMPLES)).slice(0, FILE_BUDGET)
-  const found = await pooled(picks, PARALLEL_REPOS, (commit) => fetchCommitFiles(rest, commit.repo, commit.sha).catch(() => null))
+  const found = (await pooled(picks, PARALLEL_REPOS, detail)).map((list) => list?.map((file) => file.filename) ?? null)
   const files: Record<string, string[]> = {}
   picks.forEach((commit, index) => {
     files[commit.repo] = [...(files[commit.repo] ?? []), ...(found[index] ?? [])]
@@ -125,10 +169,12 @@ export const generateWrapped = async (token: string, login: string, year: number
   const repos = candidates.filter((_, index) => (histories[index]?.commits.length ?? 0) > 0)
   const skipped = histories.filter((history) => history.failed).length
 
-  const [files, samples, orgs] = await Promise.all([
-    sampleFiles(rest, commits),
+  const detail = detailReader(rest)
+  const [files, samples, orgs, counted] = await Promise.all([
+    sampleFiles(detail, commits),
     sampleOffsets(commits, OFFSET_SAMPLES, everything ? rest : undefined).catch(() => []),
     everything ? withPrivateOrgs(rest, profile.login, profile.orgs, repos, commits) : profile.orgs,
+    countWrittenLines(detail, commits, repos),
   ])
 
   const wrapped = buildWrapped({
@@ -148,7 +194,7 @@ export const generateWrapped = async (token: string, login: string, year: number
     stars,
     external,
     achievements,
-    commits,
+    commits: counted,
     samples,
     files,
     private: everything,

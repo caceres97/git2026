@@ -93,7 +93,7 @@ describe('commit numbers', () => {
       commits: [commit('me/a', '2026-02-01T15:00:00Z', { additions: 1200, deletions: 30 })],
     })
     const repos = buildSlides(wrapped, 'en').find((slide) => slide.id === 'repos')
-    assert.ok(repos && slideText(repos).includes('1 commits in all: +1,200 and −30 lines.'))
+    assert.ok(repos && slideText(repos).includes('1 commits in all: +1,200 and −30 lines of code.'))
   })
 
   test('stories saved before this change (no lines, no mode) still render', () => {

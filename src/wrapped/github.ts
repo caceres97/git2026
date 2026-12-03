@@ -352,12 +352,17 @@ export const fetchTrail = async (graph: Graph, login: string, year: number): Pro
 export const isPublicMember = async (rest: Rest, org: string, login: string): Promise<boolean> =>
   (await rest(`/orgs/${encodeURIComponent(org)}/public_members/${encodeURIComponent(login)}`)).status === 204
 
-/** File paths touched by one commit, or null when the commit cannot be read. */
-export const fetchCommitFiles = async (rest: Rest, repo: string, sha: string): Promise<string[] | null> => {
+export type ChangedFile = { filename: string; additions: number; deletions: number }
+
+/**
+ * Files touched by one commit with their line counts, or null when the commit cannot be read.
+ * GitHub lists at most 300 files here, so a larger commit is only partly seen.
+ */
+export const fetchCommitDetail = async (rest: Rest, repo: string, sha: string): Promise<ChangedFile[] | null> => {
   const response = await rest(`/repos/${repo}/commits/${sha}`)
   if (!response.ok) return null
-  const { files } = (await response.json()) as { files?: { filename: string }[] }
-  return (files ?? []).map((file) => file.filename)
+  const { files } = (await response.json()) as { files?: ChangedFile[] }
+  return (files ?? []).map(({ filename, additions, deletions }) => ({ filename, additions, deletions }))
 }
 
 const inYear = (edges: { starredAt: string }[], year: number) => edges.filter((edge) => edge.starredAt.startsWith(`${year}-`)).length
