@@ -115,7 +115,7 @@ export const en: Copy = {
   },
   achievements: {
     eyebrow: 'Your trophy shelf',
-    title: (total) => `${total} ${total === 1 ? 'badge' : 'badges'} earned`,
+    title: (total) => `${total} ${total === 1 ? 'badge' : 'badges'} on your profile`,
     shelf: (names) => `${names}.`,
     highest: (name, tier) => `${name} is your highest, at x${tier}.`,
   },

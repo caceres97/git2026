@@ -116,7 +116,7 @@ export const es: Copy = {
   },
   achievements: {
     eyebrow: 'Tu vitrina',
-    title: (total) => (total === 1 ? '1 insignia ganada' : `${total} insignias ganadas`),
+    title: (total) => (total === 1 ? '1 insignia en tu perfil' : `${total} insignias en tu perfil`),
     shelf: (names) => `${names}.`,
     highest: (name, tier) => `${name} es la más alta, en x${tier}.`,
   },

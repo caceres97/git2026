@@ -111,7 +111,7 @@ export const zh: Copy = {
   },
   achievements: {
     eyebrow: '你的奖杯架',
-    title: (total) => `获得 ${total} 枚徽章`,
+    title: (total) => `主页上的 ${total} 枚徽章`,
     shelf: (names) => `${names}。`,
     highest: (name, tier) => `其中 ${name} 最高，达到 x${tier}。`,
   },

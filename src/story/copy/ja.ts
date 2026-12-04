@@ -114,7 +114,7 @@ export const ja: Copy = {
   },
   achievements: {
     eyebrow: 'トロフィー棚',
-    title: (total) => `バッジ ${total} 個獲得`,
+    title: (total) => `プロフィールのバッジ ${total} 個`,
     shelf: (names) => `${names}。`,
     highest: (name, tier) => `最高は ${name} の x${tier}。`,
   },

@@ -116,7 +116,7 @@ export const pt: Copy = {
   },
   achievements: {
     eyebrow: 'Sua estante de troféus',
-    title: (total) => (total === 1 ? '1 conquista' : `${total} conquistas`),
+    title: (total) => (total === 1 ? '1 conquista no seu perfil' : `${total} conquistas no seu perfil`),
     shelf: (names) => `${names}.`,
     highest: (name, tier) => `${name} é a mais alta, em x${tier}.`,
   },
